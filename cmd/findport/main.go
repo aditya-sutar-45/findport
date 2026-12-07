@@ -1,12 +1,12 @@
 package main
 
 import (
-	"errors"
 	"fmt"
 	"log"
 	"os"
-	"os/exec"
 	"strconv"
+
+	"github.com/aditya-sutar-45/findport/internal/port"
 )
 
 func main() {
@@ -18,28 +18,28 @@ func main() {
 	}
 
 	portString := args[0]
-	port, err := strconv.Atoi(portString)
+	portInt, err := strconv.Atoi(portString)
 	if err != nil {
 		log.Fatalf("error not a valid string: %v\n", err)
 		return
 	}
 
-	if port < 1 || port > 65535 {
-		log.Fatalf("error port number out of range: %d\n", port)
+	if portInt < 1 || portInt > 65535 {
+		log.Fatalf("error port number out of range: %d\n", portInt)
 	}
 
-	portArg := fmt.Sprintf(":%s", portString)
-	cmd := exec.Command("lsof", "-i", portArg, "-sTCP:LISTEN")
-
-	output, err := cmd.Output()
+	processes, err := port.Find(portInt)
 	if err != nil {
-		if _, ok := errors.AsType[*exec.ExitError](err); ok {
-			fmt.Printf("no ports found listening on port: %d\n", port)
-			return
-		}
-		log.Fatalf("error executing lsof command: %v", err)
+		log.Fatalln("error: ", err)
 		return
 	}
 
-	fmt.Println(string(output))
+	if len(processes) == 0 {
+		fmt.Printf("no processes running on port: %d\n", portInt)
+		return
+	}
+
+	for i, p := range processes {
+		fmt.Printf("no: %d, process: %v\n", i+1, *p)
+	}
 }
