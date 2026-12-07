@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os/exec"
 	"os/user"
+	"strconv"
 	"strings"
 )
 
@@ -33,7 +34,7 @@ func Find(port int) ([]*Process, error) {
 }
 
 func parseOutput(output string) ([]*Process, error) {
-	process := []*Process{}
+	processes := []*Process{}
 	i := -1
 
 	// p78643
@@ -51,12 +52,24 @@ func parseOutput(output string) ([]*Process, error) {
 
 		switch line[0] {
 		case 'p':
-			p := &Process{PID: strings.Clone(line[1:])}
-			process = append(process, p)
+			pidString := line[1:]
+			pid, err := strconv.Atoi(pidString)
+			if err != nil {
+				return nil, fmt.Errorf("parsing process id: %s; error: %w", pidString, err)
+			}
+
+			p := &Process{PID: pid}
+			processes = append(processes, p)
 			i += 1
 		case 'c':
-			process[i].Name = strings.Clone(line[1:])
+			if i == -1 {
+				return nil, fmt.Errorf("invalid process output")
+			}
+			processes[i].Name = strings.Clone(line[1:])
 		case 'u':
+			if i == -1 {
+				return nil, fmt.Errorf("invalid process output")
+			}
 			uid := line[1:]
 
 			user, err := user.LookupId(uid)
@@ -64,12 +77,12 @@ func parseOutput(output string) ([]*Process, error) {
 				return nil, fmt.Errorf("looking up user id: %s, err: %w", uid, err)
 			}
 
-			process[i].User = user.Name
+			processes[i].User = user.Name
 		default:
 			return nil, fmt.Errorf("invalid character at line: %s, char: %c", line, line[0])
 		}
 
 	}
 
-	return process, nil
+	return processes, nil
 }

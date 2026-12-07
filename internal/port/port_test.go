@@ -18,12 +18,12 @@ func TestParseOutput(t *testing.T) {
 
 	expected := []*Process{
 		{
-			PID:  "78643",
+			PID:  78643,
 			Name: "python3",
 			User: user.Name,
 		},
 		{
-			PID:  "78674",
+			PID:  78674,
 			Name: "python3",
 			User: user.Name,
 		},

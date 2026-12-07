@@ -1,7 +1,7 @@
 package port
 
 type Process struct {
-	PID  string
+	PID  int
 	Name string
 	User string
 }
