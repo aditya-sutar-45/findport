@@ -6,7 +6,9 @@ import (
 	"os"
 	"strconv"
 
+	tea "charm.land/bubbletea/v2"
 	"github.com/aditya-sutar-45/findport/internal/port"
+	"github.com/aditya-sutar-45/findport/internal/ui"
 )
 
 func main() {
@@ -39,7 +41,9 @@ func main() {
 		return
 	}
 
-	for i, p := range processes {
-		fmt.Printf("no: %d, process: %v\n", i+1, *p)
+	m := ui.NewModel(processes)
+	_, err = tea.NewProgram(m).Run()
+	if err != nil {
+		log.Fatalf("error creating tea model: %v\n", err)
 	}
 }
