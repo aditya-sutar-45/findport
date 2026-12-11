@@ -42,8 +42,25 @@ func main() {
 	}
 
 	m := ui.NewModel(processes)
-	_, err = tea.NewProgram(m).Run()
+	model, err := tea.NewProgram(m).Run()
 	if err != nil {
 		log.Fatalf("error creating tea model: %v\n", err)
+	}
+
+	processModel := model.(*ui.ProcessesModel)
+
+	if processModel.IsConfirmed() {
+		p, err := processModel.SelectedProcess()
+		if err != nil {
+			log.Fatalf("getting selected process: %v\n", err)
+			return
+		}
+
+		err = p.Kill()
+		if err != nil {
+			log.Fatalf("killing process: %v\n", err)
+			return
+		}
+		fmt.Printf("successfully killsed process: %d\n", p.PID)
 	}
 }
